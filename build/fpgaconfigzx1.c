@@ -146,6 +146,7 @@ void BootFromFlash() {
 }
 #endif
 
+// returns ERROR_NONE on success - fpga_init() skips core detection otherwise
 unsigned char ConfigureFpga(const char *bitfile) {
   configFpga cf;
   uint32_t size;
@@ -155,12 +156,12 @@ unsigned char ConfigureFpga(const char *bitfile) {
   printf("ConfigureFpga: bitfile=%s\n", bitfile);
   if (!bitfile || !strcmp(bitfile, "CORE.BIT")) {
     ConfigureFPGAFlash();
-    return 1;
+    return ERROR_NONE;
   }
 
   if (bitfile && !strcmp(bitfile, "ZXUNO.BIT")) {
     BootFromFlash();
-    return 1;
+    return ERROR_NONE;
   }
 
   ConfigureFPGAStdin();
@@ -168,22 +169,22 @@ unsigned char ConfigureFpga(const char *bitfile) {
 
   if (bitfile && !strcmp(bitfile, "JTAGMODE.BIT")) {
     ConfigureFPGAStdin();
-    return 1;
+    return ERROR_NONE;
   }
 
   if (bitfile && !strcmp(bitfile, "FLSHMENU.BIT")) {
     /* already done earlier on */
-    return 1;
+    return ERROR_NONE;
   }
 
   if (bitfile && !strcmp(bitfile, "ZXUNO.BIT")) {
     BootFromFlash();
-    return 1;
+    return ERROR_NONE;
   }
 
   if (f_open(&cf.file, bitfile ? bitfile : "CORE.BIT", FA_READ) != FR_OK) {
     ConfigureFPGAFlash();
-    return 1; // return to menu
+    return ERROR_NONE; // return to menu
 //  FatalError(4);
   }
 
@@ -215,7 +216,7 @@ unsigned char ConfigureFpga(const char *bitfile) {
 #endif
 
 #endif
-  return 1;
+  return ERROR_NONE;
 }
 
 int ResetFPGA() {
